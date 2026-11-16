@@ -46,6 +46,7 @@ private:
     cv::Mat HWC2NCHW(const cv::Mat& img);
 };
 
+#ifdef QIANLI_WITH_OPENCV_CUDA
 class PreCUDA : public PreBase
 {
 public:
@@ -74,5 +75,6 @@ private:
     cv::cuda::GpuMat gpu_img_, resized_img_, padded_img_, float_img_;
     std::vector<cv::cuda::GpuMat> output_buffers_;
 };
+#endif
 
 } // namespace processing

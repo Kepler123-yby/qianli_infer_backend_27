@@ -2,6 +2,7 @@
 #include "tools/logger.hpp"
 
 #include <cstring>
+#include <exception>
 #include <utility>
 #include <type_traits>
 
@@ -25,12 +26,17 @@ OpenVINO::OpenVINO(const setting::InferenceConfig& config)
 
     capacity_ = static_cast<size_t>(config.capacity);
 
-    // ov::接口以异常报告失败，标准任务负责收集，避免模型问题直接终止进程。
-    bool initialized = false;
-    std::packaged_task<void()> init([&] { initialized = initialize(config); });
-    init();
-
-    if (!initialized) return;
+    // ov::接口以异常报告失败，记录具体原因并保留未就绪状态。
+    try
+    {
+        if (!initialize(config)) return;
+    }
+    catch (const std::exception& e)
+    {
+        tools::logger()->error("[openvino] 初始化失败: model={}，device={}，{}",
+                              config.model_path, config.openvino.device, e.what());
+        return;
+    }
 
     ready_ = true;
     tools::logger()->info("[openvino] 后端就绪: device={}，输入{}个元素，输出{}个元素",
@@ -209,17 +215,19 @@ void OpenVINO::workerLoop(size_t index)
 
         not_full_.notify_one();
 
-        // ov::推理以异常报告失败，标准任务负责收集；失败时output保持为空。
+        // ov::推理以异常报告失败，记录具体原因；失败时output保持为空。
         std::vector<float> output;
-        std::packaged_task<void()> execute([&]
+        try
         {
             output = executeAndCollect(request, task->input);
-        });
 
-        execute();
-
-        if (output.empty())
-            tools::logger()->error("[openvino] worker {} 推理失败，跳过本次任务", index);
+            if (output.empty())
+                tools::logger()->error("[openvino] worker {} 推理失败，跳过本次任务", index);
+        }
+        catch (const std::exception& e)
+        {
+            tools::logger()->error("[openvino] worker {} 推理失败，跳过本次任务: {}", index, e.what());
+        }
 
         task->promise.set_value(std::move(output));
     }

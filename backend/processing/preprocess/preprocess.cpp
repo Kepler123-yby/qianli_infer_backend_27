@@ -1,10 +1,13 @@
 #include "preprocess.hpp"
 
 #include <opencv2/imgproc.hpp>
+
+#ifdef QIANLI_WITH_OPENCV_CUDA
 #include <opencv2/cudaarithm.hpp>
 #include <opencv2/cudawarping.hpp>
 
 #include <algorithm>
+#endif
 
 namespace backend::processing
 {
@@ -67,6 +70,7 @@ cv::Mat PreCPU::HWC2NCHW(const cv::Mat& img)
     return output;
 }
 
+#ifdef QIANLI_WITH_OPENCV_CUDA
 PreCUDA::PreCUDA(const setting::PreprocessConfig& config)
 : PreBase(config)
 {
@@ -152,5 +156,6 @@ cv::cuda::GpuMat PreCUDA::HWC2NCHW(const cv::cuda::GpuMat& img)
     cv::cuda::split(img, channels, stream_);
     return output;
 }
+#endif
 
 } // namespace backend::processing

@@ -4,16 +4,13 @@
 #include <string>
 #include <utility>
 
-// 后端只在头文件可找到时参与编译；否则给出明确的运行时错误，而不是链接失败。
-// 注意这里只看头文件是否存在，具体是否链接对应库由构建系统负责。
-#if __has_include(<NvInfer.h>)
+// 后端按构建系统检测到的能力参与编译，与对应源文件和链接库保持一致。
+#ifdef QIANLI_WITH_TENSORRT
 #include "tensorrt/tensorrt_backend.hpp"
-#define BACKEND_HAS_TENSORRT 1
 #endif
 
-#if __has_include(<openvino/openvino.hpp>)
+#ifdef QIANLI_WITH_OPENVINO
 #include "openvino/openvino_backend.hpp"
-#define BACKEND_HAS_OPENVINO 1
 #endif
 
 namespace backend::inference
@@ -29,7 +26,7 @@ Inference::Inference(const setting::InferenceConfig& config)
     switch (config_.type)
     {
     case setting::InferBackend::TENSORRT:
-#ifdef BACKEND_HAS_TENSORRT
+#ifdef QIANLI_WITH_TENSORRT
         backend_ = std::make_unique<TensorRT>(config_);
         break;
 #else
@@ -38,7 +35,7 @@ Inference::Inference(const setting::InferenceConfig& config)
 #endif
 
     case setting::InferBackend::OPENVINO:
-#ifdef BACKEND_HAS_OPENVINO
+#ifdef QIANLI_WITH_OPENVINO
         backend_ = std::make_unique<OpenVINO>(config_);
         break;
 #else

@@ -1,4 +1,5 @@
 #include "processor.hpp"
+#include "tools/logger.hpp"
 
 namespace backend::processing
 {
@@ -8,7 +9,12 @@ Processor::Processor(const setting::ProcessingConfig& config)
 {
     if (processing_config_.preprocess.use_cuda)
     {
+#ifdef QIANLI_WITH_OPENCV_CUDA
         preprocess_ = std::make_unique<PreCUDA>(processing_config_.preprocess);
+#else
+        tools::logger()->warn("[processing] 当前构建未编译CUDA预处理，改用CPU预处理");
+        preprocess_ = std::make_unique<PreCPU>(processing_config_.preprocess);
+#endif
     }
 
     else
