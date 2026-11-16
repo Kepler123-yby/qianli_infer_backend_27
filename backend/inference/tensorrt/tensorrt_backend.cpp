@@ -28,6 +28,7 @@ void Logger::log(Severity severity, const char* msg) noexcept
     if (severity == Severity::kINTERNAL_ERROR) level = spdlog::level::critical;
     else if (severity == Severity::kERROR) level = spdlog::level::err;
     else if (severity == Severity::kWARNING) level = spdlog::level::warn;
+    else return;
 
     tools::logger()->log(level, "[tensorrt] {}", msg);
 }
