@@ -216,7 +216,7 @@ auto result = detector.detect(img, frame_count);
 ```cpp
 Detector detector(config["pipeline"]);
 auto pending = detector.submit(img, frame_count);
-auto result = detector.collect();
+auto result = detector.collect(pending);
 ```
 
 ## 7. 测试与可视化
