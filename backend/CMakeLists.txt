@@ -94,7 +94,7 @@ endif()
 # ---------------------------------------------------------------------------
 set(QIANLI_WITH_OPENVINO OFF)
 if(QIANLI_ENABLE_OPENVINO)
-    find_package(OpenVINO QUIET COMPONENTS Runtime)
+    find_package(OpenVINO QUIET COMPONENTS Runtime HINTS "${OPENVINO_DIR}")
     if(OpenVINO_FOUND)
         set(QIANLI_WITH_OPENVINO ON)
         message(STATUS "QIANLI: 启用 OpenVINO 后端 (${OpenVINO_DIR})")
@@ -187,16 +187,19 @@ target_link_libraries(${lib_name}
 )
 
 if(QIANLI_WITH_OPENVINO)
+    target_compile_definitions(${lib_name} PRIVATE QIANLI_WITH_OPENVINO)
     target_sources(${lib_name} PRIVATE inference/openvino/openvino_backend.cpp)
     target_link_libraries(${lib_name} PRIVATE openvino::runtime)
 endif()
 
 if(QIANLI_WITH_TENSORRT)
+    target_compile_definitions(${lib_name} PRIVATE QIANLI_WITH_TENSORRT)
     target_sources(${lib_name} PRIVATE inference/tensorrt/tensorrt_backend.cpp)
     target_include_directories(${lib_name} PRIVATE ${TENSORRT_INCLUDE_DIRS})
     target_link_libraries(${lib_name} PRIVATE ${TENSORRT_LIBRARIES} CUDA::cudart)
 endif()
 
 if(QIANLI_WITH_OPENCV_CUDA)
+    target_compile_definitions(${lib_name} PUBLIC QIANLI_WITH_OPENCV_CUDA)
     target_link_libraries(${lib_name} PRIVATE opencv_cudaarithm opencv_cudawarping CUDA::cudart)
 endif()
