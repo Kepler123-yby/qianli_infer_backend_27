@@ -1,5 +1,6 @@
 #include "processing_setting.hpp"
 #include "yaml_utils.cpp"
+#include "tools/logger.hpp"
 
 #include <cmath>
 #include <stdexcept>
@@ -43,6 +44,11 @@ PreprocessConfig::PreprocessConfig(const YAML::Node& config)
     // 填充颜色
     const auto color = tools::readConfig<std::vector<double>>(
         config, "padding_color", {124, 124, 124});
+    if (color.size() != 3)
+    {
+        tools::logger()->error("[settings] padding_color必须包含3个颜色分量，当前为{}个，保留默认填充色", color.size());
+        return;
+    }
     padding_color = cv::Scalar(color[0], color[1], color[2]);
 }
 
